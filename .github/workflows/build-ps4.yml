@@ -34,6 +34,11 @@ jobs:
           grep -q 'set(PS4_PKG_TITLE "pplay @ cpasjuste")' CMakeLists.txt
           sed -i 's/set(PS4_PKG_TITLE "pplay @ cpasjuste")/set(PS4_PKG_TITLE "Reproductor Multimedia")/' CMakeLists.txt
           grep 'PS4_PKG_TITLE' CMakeLists.txt
+      - name: Provide optional TMDB API key
+        working-directory: pplay-src
+        run: |
+          # The player can be built without a personal TMDB key; online metadata lookup will be unavailable.
+          : > pscrap/tmdb.key
       - name: Configure and compile PKG
         working-directory: pplay-src
         env:
