@@ -1,0 +1,6 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@
+-    set(PS4_PKG_TITLE "pplay @ cpasjuste")
++    set(PS4_PKG_TITLE "Reproductor Multimedia")
