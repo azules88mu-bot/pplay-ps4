@@ -47,7 +47,7 @@ jobs:
           mkdir -p cmake-build-release
           cd cmake-build-release
           cmake -G "Unix Makefiles" -DPLATFORM_PS4=ON -DCMAKE_BUILD_TYPE=Release ..
-          make -j"$(nproc)" app_pkg
+          make -j"$(nproc)" pplay_pkg
       - name: Upload PKG artifact
         uses: actions/upload-artifact@v4
         with:
