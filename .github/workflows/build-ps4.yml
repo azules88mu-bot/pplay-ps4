@@ -1,0 +1,49 @@
+name: Build pPlay PS4 PKG
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake git zip curl libgpgme11
+      - name: Install OpenOrbis toolchain
+        run: |
+          wget -q https://github.com/PacBrew/pacbrew-pacman/releases/download/pacbrew-release-1.0/pacbrew-pacman-1.0.deb
+          sudo dpkg -i pacbrew-pacman-1.0.deb
+          sudo pacbrew-pacman -Syu --noconfirm
+          sudo pacbrew-pacman --noconfirm -S ps4-openorbis ps4-openorbis-portlibs
+      - name: Checkout pPlay source and submodules
+        run: |
+          git clone --recursive https://github.com/Cpasjuste/pplay.git pplay-src
+      - name: Set PS4 package display name
+        working-directory: pplay-src
+        run: |
+          grep -q 'set(PS4_PKG_TITLE "pplay @ cpasjuste")' CMakeLists.txt
+          sed -i 's/set(PS4_PKG_TITLE "pplay @ cpasjuste")/set(PS4_PKG_TITLE "Reproductor Multimedia")/' CMakeLists.txt
+          grep 'PS4_PKG_TITLE' CMakeLists.txt
+      - name: Configure and compile PKG
+        working-directory: pplay-src
+        env:
+          OPENORBIS: /opt/pacbrew/ps4/openorbis
+        run: |
+          mkdir -p cmake-build-release
+          cd cmake-build-release
+          cmake -G "Unix Makefiles" -DPLATFORM_PS4=ON -DCMAKE_BUILD_TYPE=Release ..
+          make -j"$(nproc)" app_pkg
+      - name: Upload PKG artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pplay-ps4-reproductor-multimedia
+          path: pplay-src/cmake-build-release/*.pkg
+          if-no-files-found: error
+          retention-days: 30
